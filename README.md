@@ -127,5 +127,5 @@ Python · pandas · scikit-learn · joblib · Streamlit · Git and GitHub
 | Member | Name | Work |
 |---|---|---|
 | 1 | Inshra Imran | Data loading, cleaning and the train/test split |
-| 2 | Maira Khan | Pipeline and hyperparameter tuning |
-| 3 | Sheema Awais | Evaluation, saving the model and the dashboard |
+| 2 | Sheema Awais | Pipeline and hyperparameter tuning |
+| 3 | Maira Khan | Evaluation, saving the model and the dashboard |
