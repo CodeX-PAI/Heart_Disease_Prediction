@@ -15,6 +15,7 @@ from sklearn.metrics import (
 )
 
 from data_prep import load_train_data
+from train_pipeline import tune_model
 
 # ======================================================================
 #  Team and course name
@@ -108,24 +109,32 @@ def stat(label, value, color, note=""):
     )
 
 
-# ---------- Load model and data ----------
-@st.cache_resource
-def get_model():
-    return joblib.load("heart_model.joblib")
-
-
+# ---------- Load model and data (Cloud-safe) ----------
 @st.cache_data
 def get_data():
     return load_train_data()
 
 
-if not os.path.exists("heart_model.joblib"):
-    st.error("The model file **heart_model.joblib** was not found.")
-    ...
-    st.stop()
+@st.cache_resource
+def get_model():
+    # Try loading saved model first (works locally)
+    try:
+        return joblib.load("heart_model.joblib"), "loaded"
+    except Exception:
+        # Fallback for Streamlit Cloud: retrain in the Cloud environment
+        X_tr, X_te, y_tr, y_te = get_data()
+        grid = tune_model(X_tr, y_tr)
+        best = grid.best_estimator_
+        try:
+            joblib.dump(best, "heart_model.joblib")
+        except Exception:
+            pass
+        return best, "retrained on Cloud"
 
-model = get_model()
-X_train, X_test, y_train, y_test = get_data()  # make sure 4 variables here!
+
+X_train, X_test, y_train, y_test = get_data()
+model, model_source = get_model()
+
 X_all = pd.concat([X_train, X_test])
 y_all = pd.concat([y_train, y_test])
 y_pred = model.predict(X_test)
@@ -141,6 +150,7 @@ with st.sidebar:
     st.divider()
     st.write("**Data:** Cleveland Heart Disease")
     st.write("**Model:** Random Forest in a scikit-learn Pipeline")
+    st.caption(f"Model source: {model_source}")
     st.caption("For learning only. Not medical advice.")
 
 # ---------- Hero ----------
